@@ -11,7 +11,6 @@
   "commitBody": "Co-authored-by: Neluxx <fabian.arndt96@proton.me>",
   "assignees": ["neluxx"],
   "labels": ["dependencies"],
-  "rangeStrategy": "bump",
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "packageRules": [
