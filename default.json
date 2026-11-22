@@ -25,14 +25,22 @@
       "automerge": true
     },
     {
+      "description": "Python and PHP minor upgrades (e.g. 3.13 -> 3.14) need approval like majors",
+      "matchDepNames": ["python", "php"],
+      "matchUpdateTypes": ["minor"],
+      "groupName": "runtime minor upgrades",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
       "description": "Keep minimum Python and Node.js versions until changed by hand",
       "matchDepTypes": ["requires-python", "engines"],
       "rangeStrategy": "replace"
     },
     {
-      "description": "Keep minimum PHP version until changed by hand",
-      "matchManagers": ["composer"],
-      "matchDepNames": ["php"],
+      "description": "Keep minimum Python (Poetry) and PHP versions until changed by hand",
+      "matchManagers": ["poetry", "composer"],
+      "matchDepNames": ["python", "php"],
       "rangeStrategy": "replace"
     }
   ],
