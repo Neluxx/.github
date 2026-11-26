@@ -1,0 +1,94 @@
+name: Datapack Release
+
+on:
+  workflow_call:
+
+jobs:
+  release:
+    name: Build & release datapack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Get release info
+        run: |
+          read PROJECT VERSION <<< $(python3 -c "import yaml; d=yaml.safe_load(open('beet.yml')); print(d['name'].lower().replace(' ','_'), d['version'])")
+          {
+            echo "PROJECT=$PROJECT"
+            echo "VERSION=$VERSION"
+            echo "REPO=${GITHUB_REPOSITORY#*/}"
+            echo "LEGACY=$([ -f beet.legacy.yml ] && echo true || echo false)"
+            echo "RESOURCEPACK=$([ -d src/resourcepack ] && echo true || echo false)"
+          } >> "$GITHUB_ENV"
+
+      - name: Build standard datapack
+        run: uv run --locked beet build
+
+      - name: Build legacy datapack
+        if: env.LEGACY == 'true'
+        run: uv run --locked beet -p beet.legacy.yml build
+
+      - name: Package datapack
+        working-directory: build/${{ env.PROJECT }}_${{ env.VERSION }}_data_pack
+        run: zip -r "$GITHUB_WORKSPACE/${REPO}.zip" .
+
+      - name: Package legacy datapack
+        if: env.LEGACY == 'true'
+        working-directory: build/${{ env.PROJECT }}_legacy_${{ env.VERSION }}_data_pack
+        run: zip -r "$GITHUB_WORKSPACE/${REPO}_legacy.zip" .
+
+      - name: Package resourcepack
+        if: env.RESOURCEPACK == 'true'
+        working-directory: build/${{ env.PROJECT }}_${{ env.VERSION }}_resource_pack
+        run: zip -r "$GITHUB_WORKSPACE/${REPO}_resourcepack.zip" .
+
+      - name: Write release notes
+        run: |
+          if [ "$RESOURCEPACK" = true ]; then PACKS="datapack and resourcepack"; else PACKS="datapack"; fi
+          {
+            echo "## Installation"
+            echo
+            echo "- Download the $PACKS from the assets section"
+            echo '- Move the datapack inside `.minecraft/saves/<world>/datapacks` ([How to find .minecraft?](https://minecraft.wiki/w/.minecraft#Locating))'
+            if [ "$RESOURCEPACK" = true ]; then
+              echo '- Move the resourcepack inside `.minecraft/resourcepacks` ([How to load a resourcepack?](https://minecraft.wiki/w/Resource_pack#Behavior))'
+            fi
+            echo '- Reload the world or run `/reload`'
+            if [ "$LEGACY" = true ]; then
+              echo
+              echo "## Legacy Datapack"
+              echo
+              echo "This release includes two datapack variants:"
+              echo
+              echo "- **Standard datapack** → for Minecraft versions **1.21.9 and newer**"
+              echo "- **Legacy datapack** → for Minecraft versions **below 1.21.9**"
+              echo
+              echo "Please ensure you download the correct version for your game, as using the wrong datapack may result in errors or missing functionality."
+            fi
+            echo
+            echo "## Support the Project"
+            echo
+            echo "If you enjoy this datapack and find it useful, please consider giving the repository a star and following me on GitHub.  "
+            echo "This helps the project gain visibility and motivates further development and maintenance."
+          } > release-notes.md
+
+      - name: Create release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: false
+          body_path: release-notes.md
+          files: "*.zip"
+          fail_on_unmatched_files: true
