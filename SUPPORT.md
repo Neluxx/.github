@@ -18,4 +18,4 @@ If you have a feature idea, open an issue describing the problem you're trying t
 
 For security vulnerabilities, do not open a public issue. See [SECURITY.md](SECURITY.md) instead.
 
-For anything else, you can reach me through [info@fabian-arndt.dev](mailto:info@fabian-arndt.dev).
+For anything else, you can reach me through [neluxx@proton.me](mailto:neluxx@proton.me).
