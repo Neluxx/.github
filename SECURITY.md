@@ -11,7 +11,7 @@ Please do not open a public issue or pull request for security vulnerabilities.
 Instead, report it privately using one of these methods:
 
 - GitHub's private vulnerability reporting, if enabled on the affected repository (Security tab, "Report a vulnerability").
-- Contact via [info@fabian-arndt.dev](mailto:info@fabian-arndt.dev).
+- Contact via [neluxx@proton.me](mailto:neluxx@proton.me).
 
 Please include:
 
